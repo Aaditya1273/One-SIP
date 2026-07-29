@@ -1,10 +1,10 @@
 <div align="center">
+<img width="1672" height="941" alt="onesip" src="https://github.com/user-attachments/assets/4eb44553-4a33-4fcb-bba7-5fe0ebdaca4a" />
 
 # OneSIP - DeFi Investment Platform on OneChain
 
 *Production-ready DeFi platform for automated systematic investments on OneChain blockchain*
 
-<img width="1672" height="941" alt="onesip" src="https://github.com/user-attachments/assets/4eb44553-4a33-4fcb-bba7-5fe0ebdaca4a" />
 
 </div>
 <div align="center">
