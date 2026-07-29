@@ -1,7 +1,12 @@
-# Sphira - DeFi Investment Platform on OneChain
+<div align="center">
+
+# OneSIP - DeFi Investment Platform on OneChain
 
 *Production-ready DeFi platform for automated systematic investments on OneChain blockchain*
 
+<img width="1672" height="941" alt="onesip" src="https://github.com/user-attachments/assets/4eb44553-4a33-4fcb-bba7-5fe0ebdaca4a" />
+
+</div>
 <div align="center">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
@@ -31,7 +36,7 @@
 
 ## 🎯 Overview
 
-Sphira is a comprehensive DeFi investment platform built on OneChain blockchain that enables:
+OneSIP is a comprehensive DeFi investment platform built on OneChain blockchain that enables:
 
 - **Automated SIPs**: Systematic Investment Plans with customizable schedules
 - **AI Yield Optimization**: Smart fund allocation across DeFi pools
