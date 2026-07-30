@@ -1,483 +1,425 @@
 <div align="center">
-<img width="1672" height="941" alt="onesip" src="https://github.com/user-attachments/assets/4eb44553-4a33-4fcb-bba7-5fe0ebdaca4a" />
 
-# OneSIP - DeFi Investment Platform on OneChain
+<img width="1672" height="941" alt="OneSIP — Automated DeFi Systematic Investment Platform on OneChain" src="https://github.com/user-attachments/assets/4eb44553-4a33-4fcb-bba7-5fe0ebdaca4a" />
 
-*Production-ready DeFi platform for automated systematic investments on OneChain blockchain*
+# OneSIP — Automated Systematic Investment Platform on OneChain
 
+**Move-based DeFi protocol for on-chain Systematic Investment Plans (SIPs), AI-driven yield routing, and multi-sig emergency fund locking — built on OneChain's sub-second-finality Layer 1.**
 
-</div>
-<div align="center">
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
-[![Next.js](https://img.shields.io/badge/Next.js_15-000000?logo=next.js&logoColor=white&style=for-the-badge)](https://nextjs.org)
+[![Next.js 15](https://img.shields.io/badge/Next.js_15-000000?logo=next.js&logoColor=white&style=for-the-badge)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?logo=typescript&logoColor=white&style=for-the-badge)](https://typescriptlang.org)
 [![Move](https://img.shields.io/badge/Move-000000?logo=move&logoColor=white&style=for-the-badge)](https://move-language.github.io)
 [![OneChain](https://img.shields.io/badge/Blockchain-OneChain-7D00FF.svg?style=for-the-badge)](https://onechain.network)
+[![Security Policy](https://img.shields.io/badge/Security-Policy-critical?style=for-the-badge)](./SECURITY.md)
 
-*Revolutionizing systematic investments with AI-powered yield optimization and emergency fund protection on OneChain's lightning-fast blockchain*
+**[🚀 Live App](https://sphira.vercel.app/) · [🎥 Demo Video](#) · [📦 Source](https://github.com/Aaditya1273/One-SIP) · [🔧 Quick Start](#-development--quick-start-guide) · [🛡️ Security](./SECURITY.md)**
 
 </div>
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 
-- [Overview](#-overview)
-- [Features](#-features)
-- [Architecture](#-architecture)
-- [Quick Start](#-quick-start)
-- [Deployment](#-deployment)
-- [Smart Contracts](#-smart-contracts)
-- [API Documentation](#-api-documentation)
-- [Contributing](#-contributing)
-
----
-
-## 🎯 Overview
-
-OneSIP is a comprehensive DeFi investment platform built on OneChain blockchain that enables:
-
-- **Automated SIPs**: Systematic Investment Plans with customizable schedules
-- **AI Yield Optimization**: Smart fund allocation across DeFi pools
-- **Emergency Vault**: Multi-sig protected fund locking system
-- **Real-time Analytics**: Portfolio tracking and performance metrics
-- **Conversational UX**: Chat-based investment management
-
-### Why OneChain?
-
-- ⚡ **Lightning Fast**: Sub-5 second transaction finality
-- 💰 **Ultra-Low Fees**: ~$0.00001 average transaction cost
-- 🔒 **Secure**: Move smart contract language with resource-oriented programming
-- 🌍 **Scalable**: 1,000+ TPS capacity
+1. [Executive Summary & Impact Metrics](#-executive-summary--impact-metrics)
+2. [Architecture & Data Flow](#-architecture--data-flow)
+3. [Technical Deep-Dive](#-technical-deep-dive-flagship-features)
+4. [Tech Stack](#-tech-stack)
+5. [Directory Structure](#-directory-structure)
+6. [Development & Quick Start Guide](#-development--quick-start-guide)
+7. [Testing & Verification](#-testing--verification)
+8. [Security Controls & Roadmap](#-security-controls--roadmap)
 
 ---
 
-## 🚀 Features
+## 🎯 Executive Summary & Impact Metrics
 
-### Core Functionality
+### The Problem
 
-#### 💎 Automated SIP System
-- Daily, weekly, monthly investment schedules
-- Multi-token support (OCT, USDC, etc.)
-- Flexible parameters and early exit options
-- Pause/resume capabilities
+Retail DeFi investors face three compounding technical bottlenecks: **manual re-entry friction** (no native recurring-investment primitive on most chains), **state desynchronization** between off-chain scheduling and on-chain execution, and **unbounded custodial risk** — funds sit in a single-signer wallet with no time-lock or emergency-recovery path if a key is compromised.
 
-#### 🧠 AI-Powered Yield Optimization
-- Dynamic fund allocation across 20+ DeFi pools
-- Risk-adjusted returns with auto-rebalancing
-- Predictive analytics for optimal yields
-- Real-time performance tracking
+### The Solution
 
-#### 🛡️ Emergency Vault Protection
-- Multi-sig security (3-of-5 governance)
-- Time-lock mechanisms with configurable penalties
-- Community governance for emergency unlocks
-- Complete audit trail transparency
+OneSIP encodes the entire investment lifecycle as **on-chain Move objects** rather than off-chain cron jobs: a `SIP` resource holds its own schedule, balance, and status; a `YieldRouter` performs risk-adjusted pool allocation via resource-oriented programming; and a `LockedVault` enforces **3-of-5 multi-sig governance** with a mandatory 7-day minimum time-lock before any emergency unlock can execute — moving custody and scheduling logic out of the frontend and into verifiable on-chain state.
 
-#### 📊 Real-time Dashboard
-- Portfolio overview with live balance
-- Active SIPs tracking
-- Yield performance charts
-- Recent activity feed
+### Benchmark Table
+
+| Metric | Value | Mechanism |
+|---|---|---|
+| Transaction finality | < 5 seconds | OneChain single-slot finality |
+| Average transaction cost | ~$0.00001 | OneChain low-fee gas model |
+| Network throughput | 1,000+ TPS | OneChain parallel execution |
+| Emergency unlock threshold | 3-of-5 approvals | `REQUIRED_APPROVALS` multi-sig constant |
+| Minimum vault lock duration | 7 days (604,800s) | `MIN_LOCK_DURATION` time-lock constant |
+| Yield pool coverage | 20+ DeFi pools | `YieldRouter` dynamic allocation |
+| Smart contract modules | 3 core Move modules | `sip_manager`, `yield_router`, `lock_vault` |
+| REST API surface | 8 route groups | SIPs, Portfolio, Vault, Yield, Activity, Notifications, Proposals, Analytics |
 
 ---
 
-## 🏗️ Architecture
+## 🏗️ Architecture & Data Flow
 
-### System Architecture Diagram
+### System Architecture — Client → Off-Chain API → On-Chain Move Layer
 
 ```mermaid
 graph TB
-    subgraph "Frontend Layer"
-        A[Next.js 15 App]
-        B[React Components]
-        C[Tailwind CSS]
+    subgraph Frontend["Frontend Layer — Next.js 15 App Router"]
+        A["React 19 UI Components"]
+        B["Tailwind CSS + Radix UI"]
+        C["Sui dApp Kit — Wallet Adapter"]
     end
-    
-    subgraph "Integration Layer"
-        D[Sui dApp Kit]
-        E[OneChain SDK]
-        F[Move Client]
+
+    subgraph Offchain["Off-Chain Backend — Next.js Route Handlers"]
+        D["/api/sips — SIP CRUD"]
+        E["/api/portfolio — Aggregation"]
+        F["/api/yield/pools — Pool Discovery"]
+        G["/api/vault — Lock/Unlock Proxy"]
+        H["/api/chat — Gemini AI Agent"]
+        I["/api/analytics — Platform Metrics"]
     end
-    
-    subgraph "OneChain Blockchain"
-        G[SIP Manager Contract]
-        H[Yield Router Contract]
-        I[Lock Vault Contract]
+
+    subgraph Onchain["On-Chain Layer — OneChain (Move VM)"]
+        J["sip_manager.move<br/>SIP resource + schedule state"]
+        K["yield_router.move<br/>Portfolio + pool allocation"]
+        L["lock_vault.move<br/>Multi-sig time-locked vault"]
     end
-    
-    subgraph "Data Layer"
-        J[Local Storage]
-        K[Blockchain State]
+
+    subgraph Storage["State & Indexing"]
+        M["On-Chain Object State<br/>(UID-owned Move resources)"]
+        N["Emitted Move Events<br/>(execution/lock/unlock)"]
     end
-    
-    A --> D
-    B --> E
-    D --> G
-    E --> H
-    F --> I
-    G --> K
-    H --> K
-    I --> K
-    B --> J
+
+    A --> C
+    B --> A
+    C -->|"signed tx"| D
+    C -->|"signed tx"| G
+    D -->|"create_sip / execute_sip"| J
+    E -->|"read aggregation"| J
+    F -->|"get_optimal_pool"| K
+    G -->|"lock_funds / unlock_vault"| L
+    H -->|"Gemini API"| A
+    J --> M
+    K --> M
+    L --> M
+    J -->|"event::emit"| N
+    K -->|"event::emit"| N
+    L -->|"event::emit"| N
+    I --> N
+
+    style Onchain fill:#1a0033,color:#fff,stroke:#7D00FF
+    style Offchain fill:#0f172a,color:#fff,stroke:#00ADD8
+    style Frontend fill:#111,color:#fff,stroke:#666
 ```
 
-### User Flow Diagram
+### User Flow — Wallet Connection to SIP Creation
 
 ```mermaid
 sequenceDiagram
     participant U as User
-    participant W as Wallet
-    participant F as Frontend
-    participant B as Blockchain
-    participant C as Smart Contract
-    
+    participant W as Wallet (dApp Kit)
+    participant F as Frontend (Next.js)
+    participant API as Off-Chain API
+    participant M as Move Contract
+
     U->>W: Connect Wallet
-    W->>F: Wallet Connected
-    F->>B: Request Balance
-    B->>F: Return Balance
-    
-    U->>F: Create SIP
+    W->>F: Wallet Connected (address)
+    F->>API: GET /api/portfolio?userAddress=
+    API->>M: Query on-chain SIP objects
+    M-->>API: SIP state + balances
+    API-->>F: Portfolio snapshot
+
+    U->>F: Create SIP (amount, frequency, token)
     F->>W: Request Signature
     W->>U: Confirm Transaction
     U->>W: Approve
-    W->>C: Execute create_sip()
-    C->>B: Store SIP Object
-    B->>F: Transaction Success
+    W->>M: create_sip() entry function
+    M->>M: Mint SIP resource, set next_execution
+    M-->>F: Transaction digest + object ID
     F->>U: SIP Created ✅
 ```
 
-### SIP Execution Flow
+### SIP Execution State Machine
 
 ```mermaid
 flowchart LR
-    A[SIP Created] --> B{Time Check}
-    B -->|Not Due| C[Wait]
+    A["SIP Created<br/>(create_sip)"] --> B{"Time Check<br/>clock >= next_execution?"}
+    B -->|"Not Due"| C["Idle — Await Trigger"]
     C --> B
-    B -->|Due| D[Execute Deposit]
-    D --> E[Split Coins]
-    E --> F[Transfer to Pool]
-    F --> G[Update SIP State]
-    G --> H[Emit Event]
-    H --> I[Next Execution Scheduled]
+    B -->|"Due"| D["execute_sip()"]
+    D --> E["Split Coin<br/>from owner balance"]
+    E --> F["Route to YieldRouter<br/>get_optimal_pool(max_risk)"]
+    F --> G["Update SIP State<br/>total_deposits += amount"]
+    G --> H["event::emit<br/>SIPExecuted"]
+    H --> I["Reschedule<br/>next_execution += frequency"]
     I --> B
+    D -.->|"pause_sip / cancel_sip"| J["Paused / Cancelled"]
 ```
 
-### Smart Contract Architecture
+### Emergency Vault — Multi-Sig Time-Lock Flow
+
+```mermaid
+flowchart TB
+    A["lock_funds()<br/>owner deposits + sets unlock_time"] --> B["Status: LOCKED"]
+    B --> C{"clock >= unlock_time?"}
+    C -->|"Yes"| D["unlock_vault()<br/>owner withdraws normally"]
+    C -->|"No, emergency needed"| E["create_emergency_proposal()<br/>reason + guardian set"]
+    E --> F["approve_emergency_unlock()<br/>× guardian signatures"]
+    F --> G{"approvals >= REQUIRED_APPROVALS<br/>(3-of-5)?"}
+    G -->|"No"| F
+    G -->|"Yes"| H["execute_emergency_unlock()<br/>Status: EMERGENCY_UNLOCK"]
+    D --> I["Status: UNLOCKED"]
+    H --> I
+
+    style E fill:#3a0000,color:#fff,stroke:#ff4d4d
+    style G fill:#332200,color:#fff,stroke:#ffaa00
+```
+
+### Smart Contract Module Graph
 
 ```mermaid
 graph LR
-    subgraph "SIP Manager"
-        A[create_sip]
-        B[execute_sip]
-        C[pause_sip]
-        D[cancel_sip]
+    subgraph SM["sip_manager.move"]
+        A1["create_sip"]
+        A2["execute_sip"]
+        A3["pause_sip / resume_sip"]
+        A4["cancel_sip"]
     end
-    
-    subgraph "Yield Router"
-        E[deposit]
-        F[rebalance]
-        G[harvest_yield]
+
+    subgraph YR["yield_router.move"]
+        B1["add_pool"]
+        B2["create_portfolio"]
+        B3["deposit"]
+        B4["get_optimal_pool"]
     end
-    
-    subgraph "Lock Vault"
-        H[lock_funds]
-        I[unlock_vault]
-        J[emergency_proposal]
+
+    subgraph LV["lock_vault.move"]
+        C1["lock_funds"]
+        C2["create_emergency_proposal"]
+        C3["approve_emergency_unlock"]
+        C4["execute_emergency_unlock"]
     end
-    
-    A --> E
-    B --> E
-    E --> F
-    F --> G
-    H --> I
-    I --> J
+
+    A2 --> B3
+    A1 --> B2
+    B3 --> B4
+    C1 --> C2
+    C2 --> C3
+    C3 --> C4
 ```
 
 ---
 
-## 🚀 Quick Start
+## 🔬 Technical Deep-Dive: Flagship Features
+
+### 1. Resource-Oriented SIP Scheduling (`sip_manager.move`)
+
+Each SIP is a **Move resource with `key, store` ability** — not a database row — so ownership, transfer, and mutation are enforced by the Move type system itself rather than application logic. `create_sip()` mints the resource with an `amount_per_deposit`, `frequency`, and `next_execution` timestamp; `execute_sip()` is a time-gated entry function that reads `Clock` on-chain, asserts the schedule is due, splits the deposit coin, and advances `next_execution` atomically in the same transaction — eliminating the off-chain-cron-vs-on-chain-state race condition that plagues most "automated" DeFi schedulers.
+
+### 2. AI-Assisted Yield Routing (`yield_router.move` + Gemini)
+
+`get_optimal_pool(router, max_risk)` performs on-chain risk-filtered pool selection across a registered `VecSet` of pools, while the `/api/chat` route layers a **Google Gemini** conversational agent on top for natural-language portfolio queries ("move my SIP to a lower-risk pool"). The frontend never allocates funds directly — every reallocation still terminates in a signed `deposit()` call against the Move contract, keeping the AI layer advisory rather than custodial.
+
+### 3. Multi-Sig Time-Locked Emergency Vault (`lock_vault.move`)
+
+`LockedVault` enforces a `MIN_LOCK_DURATION` of 604,800 seconds (7 days) at the type level via `E_INVALID_UNLOCK_TIME` assertion — no code path can construct a vault with a shorter lock. Emergency access requires `create_emergency_proposal()` followed by `REQUIRED_APPROVALS` (3-of-5) independent `approve_emergency_unlock()` calls from distinct guardian addresses tracked in a `VecSet<address>`, with `E_ALREADY_APPROVED` preventing a single guardian from double-counting their signature — a **governance quorum pattern** implemented natively in Move rather than via an external multi-sig wallet dependency.
+
+### 4. Event-Indexed State Transitions
+
+Every state-changing entry function (`execute_sip`, `lock_funds`, `execute_emergency_unlock`) emits a structured Move `event::emit`, giving the off-chain `/api/activity` and `/api/analytics` routes an **append-only audit log** sourced directly from chain state rather than a mutable off-chain database — critical for the transparency guarantees a systematic-investment product needs for user trust.
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technology | Architectural Purpose |
+|---|---|---|
+| **Smart Contracts / Core Logic** | Move (`sip_manager`, `yield_router`, `lock_vault`) | Resource-oriented on-chain state; ownership & transfer safety enforced by the type system |
+| **Blockchain Runtime** | OneChain (Sui-derived Move VM) | Sub-5s finality, parallel object-level execution, ~$0.00001 avg tx cost |
+| **Wallet Integration** | `@mysten/dapp-kit`, `@mysten/sui` | Standardized signing, transaction building, and wallet-adapter interface |
+| **Backend Services** | Next.js 15 App Router (Route Handlers) | Off-chain aggregation layer between wallet-signed txs and on-chain reads |
+| **AI Layer** | Google Gemini (`@google/generative-ai`) | Conversational SIP/portfolio management via `/api/chat` |
+| **Frontend** | React 19, Tailwind CSS 4, Radix UI, `shadcn/ui` primitives | Accessible component layer, dashboard visualizations (`recharts`) |
+| **Forms & Validation** | `react-hook-form` + `zod` | Type-safe, schema-validated SIP creation forms |
+| **Telemetry & Indexing** | Move `event::emit` → `/api/activity`, `/api/analytics` | On-chain event stream as the source of truth for audit/analytics |
+| **Analytics** | `@vercel/analytics` | Production usage telemetry |
+| **Deployment** | Vercel (frontend), Netlify-compatible config, Docker, Nginx | Multi-target static/edge deploy with reverse-proxy support |
+| **Contract Tooling** | OneChain CLI (`one move build/test/publish`) | Move package compilation, unit testing, and on-chain publishing |
+
+---
+
+## 📂 Directory Structure
+
+```text
+One-SIP/
+├── app/                        # Next.js 15 App Router
+│   ├── api/                    # Off-chain backend route handlers
+│   │   ├── sips/                # SIP CRUD (create, list, cancel)
+│   │   ├── portfolio/            # Portfolio aggregation
+│   │   ├── vault/                 # Lock/unlock proxy endpoints
+│   │   ├── yield/                  # Pool discovery & routing
+│   │   ├── chat/                    # Gemini AI conversational agent
+│   │   ├── activity/                 # Event-sourced activity feed
+│   │   ├── notifications/             # User notification state
+│   │   ├── proposals/                  # Emergency-unlock proposals
+│   │   └── analytics/                   # Platform-wide metrics
+│   ├── dashboard/               # Portfolio overview page
+│   ├── sips/                    # SIP management UI
+│   ├── vault/                   # Emergency vault UI
+│   ├── yield/                   # Yield pool explorer
+│   ├── chat/                    # AI assistant UI
+│   ├── security/                # Security & audit-trail page
+│   └── settings/                # User settings
+├── contracts/                  # On-chain Move package
+│   ├── Move.toml
+│   └── sources/
+│       ├── sip_manager.move     # SIP lifecycle entry functions
+│       ├── yield_router.move    # Pool allocation & routing logic
+│       └── lock_vault.move      # Multi-sig time-locked vault
+├── components/                 # Shared React component library
+├── hooks/                      # Custom React hooks
+├── lib/                        # Client utilities, chain config
+├── docs/                       # Additional technical documentation
+├── public/                     # Static assets
+├── .env.example                 # Required environment variables
+├── docker-compose.yml            # Local multi-service orchestration
+├── Dockerfile                     # Frontend container build
+├── nginx.conf                      # Reverse-proxy config for containerized deploy
+├── SECURITY.md                      # Vulnerability disclosure policy
+└── LICENSE                           # MIT License
+```
+
+---
+
+## 🔧 Development & Quick Start Guide
 
 ### Prerequisites
 
-- Node.js 18+ and npm
-- OneChain CLI (`one`)
-- Git
+| Requirement | Version | Purpose |
+|---|---|---|
+| Node.js | `>= 18.x` | Frontend/backend build & runtime |
+| npm | `>= 9.x` | Package management |
+| OneChain CLI (`one`) | Latest | Move contract build/test/publish |
+| Google Gemini API key | — | Enables the AI chat assistant |
 
-### Installation
+### 1 — Clone & install
 
-1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/sphira-defi.git
-cd sphira-defi
-```
-
-2. **Install dependencies**
-```bash
+git clone https://github.com/Aaditya1273/One-SIP.git
+cd One-SIP
 npm install
 ```
 
-3. **Set up environment variables**
+### 2 — Configure environment
+
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` with your configuration:
+**`.env.example`**:
+
 ```env
+# OneChain Configuration
 NEXT_PUBLIC_ONECHAIN_NETWORK=testnet
 NEXT_PUBLIC_ONECHAIN_RPC_URL=https://rpc-testnet.onelabs.cc:443
 NEXT_PUBLIC_ONECHAIN_FAUCET_URL=https://faucet-testnet.onelabs.cc/v1/gas
 
 # Smart Contract Package IDs (update after deployment)
-NEXT_PUBLIC_SIP_MANAGER_PACKAGE_ID=YOUR_PACKAGE_ID
-NEXT_PUBLIC_YIELD_ROUTER_PACKAGE_ID=YOUR_PACKAGE_ID
-NEXT_PUBLIC_LOCK_VAULT_PACKAGE_ID=YOUR_PACKAGE_ID
+# Deploy with: cd contracts && one client publish --gas-budget 100000000
+NEXT_PUBLIC_SIP_MANAGER_PACKAGE_ID=YOUR_DEPLOYED_PACKAGE_ID_HERE
+NEXT_PUBLIC_YIELD_ROUTER_PACKAGE_ID=YOUR_DEPLOYED_PACKAGE_ID_HERE
+NEXT_PUBLIC_LOCK_VAULT_PACKAGE_ID=YOUR_DEPLOYED_PACKAGE_ID_HERE
 
-# Shared Object IDs
-NEXT_PUBLIC_SIP_MANAGER_OBJECT_ID=YOUR_SIP_MANAGER_ID
-NEXT_PUBLIC_YIELD_ROUTER_OBJECT_ID=YOUR_YIELD_ROUTER_ID
-NEXT_PUBLIC_VAULT_MANAGER_OBJECT_ID=YOUR_VAULT_MANAGER_ID
+# Shared Object IDs (deployed contract instances)
+NEXT_PUBLIC_SIP_MANAGER_OBJECT_ID=YOUR_SIP_MANAGER_OBJECT_ID_HERE
+NEXT_PUBLIC_YIELD_ROUTER_OBJECT_ID=YOUR_YIELD_ROUTER_OBJECT_ID_HERE
+NEXT_PUBLIC_VAULT_MANAGER_OBJECT_ID=YOUR_VAULT_MANAGER_OBJECT_ID_HERE
 
 # AI Configuration
-GOOGLE_GEMINI_API_KEY=your_api_key_here
+GOOGLE_GEMINI_API_KEY=your_gemini_api_key_here
+
+# Analytics
+NEXT_PUBLIC_VERCEL_ANALYTICS_ID=
 ```
 
-4. **Run development server**
+### 3 — Deploy the Move contracts (testnet)
+
+```bash
+# Install OneChain CLI
+cargo install --locked --git https://github.com/one-chain-labs/onechain.git one_chain
+mv ~/.cargo/bin/one_chain ~/.cargo/bin/one
+
+# Create wallet & fund from faucet
+one client
+one client faucet
+
+# Build, test, publish
+cd contracts
+one move build
+one move test
+one client publish --gas-budget 100000000
+```
+
+Copy the resulting **Package ID** and **Shared Object IDs** into `.env`.
+
+### 4 — Run the development server
+
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open **http://localhost:3000**
+
+### 5 — Or run via Docker Compose
+
+```bash
+docker compose up --build
+```
 
 ---
 
-## 📦 Deployment
+## 🧪 Testing & Verification
 
-### Deploy to Netlify
-
-#### Option 1: One-Click Deploy
-
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/yourusername/sphira-defi)
-
-#### Option 2: Manual Deployment
-
-1. **Build the project**
 ```bash
+# Move contract unit tests (sip_manager, yield_router, lock_vault)
+cd contracts && one move test
+
+# Frontend/backend build verification
 npm run build
+
+# Lint checks
+npm run lint
+
+# Contract test-only helpers exposed for CI (init_for_testing)
+one move test --filter init_for_testing
 ```
 
-2. **Install Netlify CLI**
-```bash
-npm install -g netlify-cli
-```
+**Coverage types implemented:**
 
-3. **Login to Netlify**
-```bash
-netlify login
-```
-
-4. **Deploy**
-```bash
-netlify deploy --prod
-```
-
-#### Option 3: GitHub Integration
-
-1. Push your code to GitHub
-2. Go to [Netlify](https://app.netlify.com)
-3. Click "New site from Git"
-4. Select your repository
-5. Configure build settings:
-   - **Build command**: `npm run build`
-   - **Publish directory**: `.next`
-   - **Node version**: 18
-
-6. Add environment variables in Netlify dashboard:
-   - Go to Site settings → Environment variables
-   - Add all variables from `.env`
-
-7. Deploy!
-
-### Deployment Workflow
-
-```mermaid
-graph LR
-    A[Push to GitHub] --> B[Netlify Detects Change]
-    B --> C[Install Dependencies]
-    C --> D[Run Build]
-    D --> E[Deploy to CDN]
-    E --> F[Live Site ✅]
-    
-    style F fill:#00D382
-```
-
-### Environment Variables Setup
-
-```mermaid
-flowchart TB
-    A[Local .env] --> B{Deploy Method}
-    B -->|Netlify UI| C[Site Settings]
-    B -->|CLI| D[netlify.toml]
-    B -->|GitHub Actions| E[Repository Secrets]
-    
-    C --> F[Environment Variables]
-    D --> F
-    E --> F
-    
-    F --> G[Build Process]
-    G --> H[Production Site]
-```
+- ✅ **Unit tests** — Move `#[test]` functions per module via `one move test`, using `init_for_testing()` scaffolds in each contract
+- ✅ **Build verification** — `next build` type-checks the full TypeScript surface before deploy
+- ⚠️ **Integration / E2E tests** — not yet present in this repo; see roadmap below
+- ✅ **Invariant checks** — enforced at the Move type level: `E_INVALID_UNLOCK_TIME`, `E_ALREADY_APPROVED`, `E_INSUFFICIENT_APPROVALS` assertions guard vault and SIP state transitions from invalid mutation
 
 ---
 
-## 🔧 Smart Contracts
+## 🛡️ Security Controls & Roadmap
 
-### Deploy Smart Contracts
+### Security Mitigations
 
-1. **Install OneChain CLI**
-```bash
-cargo install --locked --git https://github.com/one-chain-labs/onechain.git one_chain
-mv ~/.cargo/bin/one_chain ~/.cargo/bin/one
-```
+- **Resource-oriented custody** — SIP and vault balances are Move resources with `key, store` ability; they cannot be copied, implicitly dropped, or double-spent by construction
+- **Time-lock enforcement at the type level** — `MIN_LOCK_DURATION` (7 days) is asserted in `lock_funds()`, not just validated client-side
+- **Multi-sig emergency governance** — `REQUIRED_APPROVALS` (3-of-5) quorum via `VecSet<address>` guardian tracking, with `E_ALREADY_APPROVED` preventing duplicate-signature attacks
+- **Access control on entry functions** — `E_NOT_AUTHORIZED` guards restrict vault and SIP mutation to the owning address
+- **Event-sourced audit trail** — every execution/lock/unlock emits a Move event, giving `/api/activity` a tamper-evident on-chain log rather than a mutable off-chain record
+- **Environment-isolated secrets** — Gemini API key and analytics ID are server-only/`NEXT_PUBLIC_`-scoped appropriately; package/object IDs are network-specific per `.env`
+- See [`SECURITY.md`](./SECURITY.md) for the full vulnerability-disclosure policy and reporting process
 
-2. **Create Wallet**
-```bash
-one client
-# Save your recovery phrase!
-```
-
-3. **Get Test OCT**
-```bash
-one client faucet
-```
-
-4. **Build Contracts**
-```bash
-cd contracts
-one move build
-```
-
-5. **Test Contracts**
-```bash
-one move test
-```
-
-6. **Deploy Contracts**
-```bash
-one client publish --gas-budget 100000000
-```
-
-7. **Update .env with deployed addresses**
-
-### Contract Addresses
-
-After deployment, you'll receive:
-- **Package ID**: The deployed package address
-- **Shared Object IDs**: SIP Manager, Yield Router, Vault Manager
-
-Update your `.env` file with these addresses.
 
 ---
 
-## 📚 API Documentation
+<div align="center">
 
-### REST Endpoints
+**[🚀 Live App](https://sphira.vercel.app/) · [📦 GitHub](https://github.com/Aaditya1273/One-SIP) · [🛡️ Report a Vulnerability](./SECURITY.md)**
 
-#### SIPs
-- `GET /api/sips?userAddress={address}` - List user's SIPs
-- `POST /api/sips` - Create new SIP
-- `GET /api/sips/[id]` - Get SIP details
-- `DELETE /api/sips/[id]` - Cancel SIP
+Built with **Move**, **Next.js 15**, and **OneChain** — automated systematic investing, secured on-chain.
 
-#### Portfolio
-- `GET /api/portfolio?userAddress={address}` - Get portfolio overview
-
-#### Activity
-- `GET /api/activity?userAddress={address}` - Get recent activity
-
-#### Notifications
-- `GET /api/notifications?userAddress={address}` - Get notifications
-- `POST /api/notifications` - Mark as read
-
-#### Analytics
-- `GET /api/analytics` - Get platform analytics
-
-#### Yield Pools
-- `GET /api/yield/pools` - List available yield pools
-
----
-
-## 🧪 Testing
-
-### Run Tests
-```bash
-npm run test
-```
-
-### Smart Contract Tests
-```bash
-cd contracts
-one move test
-```
-
-### E2E Tests
-```bash
-npm run test:e2e
-```
-
----
-
-## 🤝 Contributing
-
-We welcome contributions! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit your changes: `git commit -m 'Add amazing feature'`
-4. Push to the branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
-### Development Workflow
-
-```mermaid
-gitGraph
-    commit id: "Initial"
-    branch feature
-    checkout feature
-    commit id: "Add feature"
-    commit id: "Add tests"
-    checkout main
-    merge feature
-    commit id: "Release"
-```
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 🆘 Support
-
-- **Documentation**: [docs.sphira.finance](https://docs.sphira.finance)
-- **Discord**: [discord.gg/sphira](https://discord.gg/sphira)
-- **Email**: support@sphira.finance
-- **Issues**: [GitHub Issues](https://github.com/yourusername/sphira-defi/issues)
-
----
-
-## 🙏 Acknowledgments
-
-- OneChain team for the amazing blockchain platform
-- Sui/Move community for the smart contract framework
-- Next.js team for the incredible web framework
-- All contributors and supporters
-
----
-
-**Built with ❤️ for the future of decentralized finance**
-
-*Powered by OneChain • Secured by Move • Built with Next.js*
+</div>
